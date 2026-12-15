@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="page page--narrow">
+    <main class="panel">
+        <header class="form-header">
+            <h1 class="page-title">{{ title }}</h1>
+            <p class="page-subtitle">Fill in the movie details below.</p>
+        </header>
+
+        <form action="" method="post" enctype="multipart/form-data" class="movie-form">
+            {% csrf_token %}
+
+            <div class="form-field">
+                <label for="id_title" class="form-label">Title</label>
+                <input type="text" name="title" value="{{ movie.title|default:'' }}" id="id_title" class="form-input" placeholder="e.g. Spirited Away">
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="id_genre" class="form-label">Genre</label>
+                    <select name="genre_id" id="id_genre" class="form-select">
+                        <option value="">-- Choose genre --</option>
+                        {% for genre in genres %}
+                            <option value="{{ genre.pk }}" {% if genre.pk == movie.genre.pk %}selected{% endif %}>{{ genre.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="id_year" class="form-label">Year</label>
+                    <input type="number" name="year" id="id_year" class="form-input" min="0" value="{{ movie.year|default:'' }}" placeholder="2001">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="id_duration" class="form-label">Duration (min)</label>
+                    <input type="number" name="duration" id="id_duration" class="form-input" min="0" value="{{ movie.duration|default:'' }}" placeholder="125">
+                </div>
+
+                <div class="form-field">
+                    <label for="id_rating" class="form-label">Rating (0–10)</label>
+                    <input type="number" name="rating" id="id_rating" class="form-input" min="0" max="10" step="0.1" value="{{ movie.rating|default:'' }}" placeholder="8.6">
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="id_poster" class="form-label">Poster</label>
+                <input type="file" name="poster" id="id_poster" class="form-file">
+            </div>
+
+            <div class="form-field form-field--checkbox">
+                <input type="checkbox" name="for_kids" {% if movie.for_kids %}checked{% endif %} id="id_for_kids" class="form-checkbox">
+                <label for="id_for_kids" class="form-label form-label--inline">Suitable for kids</label>
+            </div>
+
+            <div class="movie-form__actions">
+                <button type="submit" class="btn btn--primary">Save</button>
+                <a href="{% url 'movie_catalog' %}" class="btn btn--ghost">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

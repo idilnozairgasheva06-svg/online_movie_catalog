@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Movie</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="page page--narrow">
+    <main class="panel">
+        <h1 class="page-title">Delete Movie</h1>
+        <p class="page-subtitle">This action cannot be undone.</p>
+
+        <form action="" method="post" class="confirm-form">
+            {% csrf_token %}
+            <p class="confirm-form__prompt">
+                Are you sure you want to delete <strong>{{ movie.title }}</strong>?
+            </p>
+            <div class="confirm-form__actions">
+                <button type="submit" class="btn btn--danger">Delete</button>
+                <a href="{% url 'movie_catalog' %}" class="btn btn--ghost">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

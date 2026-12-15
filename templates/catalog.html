@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="page">
+    <div class="topbar">
+        <a href="{% url 'create_movie' %}" class="btn btn--primary">+ Add New Movie</a>
+    </div>
+
+    <header class="catalog-header">
+        <div>
+            <h1 class="page-title">Catalog</h1>
+            <p class="page-subtitle">Browse, search, and manage your movie collection.</p>
+        </div>
+
+        <form action="" method="get" class="search-form">
+            <input
+                class="search-input"
+                value="{{ request.GET.q|default:'' }}"
+                name="q"
+                type="text"
+                placeholder="Search a movie..."
+                aria-label="Search a movie"
+            >
+            <button type="submit" class="btn btn--primary">Search</button>
+            {% if request.GET.q %}
+                <a href="{% url 'movie_catalog' %}" class="btn btn--ghost">Clear</a>
+            {% endif %}
+        </form>
+    </header>
+
+    <main>
+        <section class="movie-grid">
+            {% for movie in movies %}
+                <article class="movie-card">
+                    <div class="movie-card__media">
+                        {% if movie.poster %}
+                            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" class="movie-card__poster">
+                        {% else %}
+                            <div class="movie-card__placeholder">
+                                <span>No poster</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="movie-card__body">
+                        <div class="movie-card__top">
+                            <h2 class="movie-card__title">{{ movie.title }}</h2>
+                            {% if movie.rating %}
+                                <span class="badge badge--rating">{{ movie.rating }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="movie-card__tags">
+                            <span class="badge">{% if movie.genre %}{{ movie.genre.name }}{% else %}Uncategorized{% endif %}</span>
+                            {% if movie.year %}
+                                <span class="badge badge--muted">{{ movie.year }}</span>
+                            {% endif %}
+                            {% if movie.for_kids %}
+                                <span class="badge badge--soft">Kids</span>
+                            {% endif %}
+                        </div>
+
+                        <dl class="movie-card__meta">
+                            <div class="movie-card__meta-row">
+                                <dt>Duration</dt>
+                                <dd>{{ movie.duration|default:"—" }}</dd>
+                            </div>
+                            <div class="movie-card__meta-row">
+                                <dt>For kids</dt>
+                                <dd>{{ movie.for_kids|yesno:"Yes,No" }}</dd>
+                            </div>
+                        </dl>
+
+                        <div class="movie-card__actions">
+                            <a href="{% url 'update_movie' movie.pk %}" class="btn btn--ghost btn--sm">Update</a>
+                            <a href="{% url 'delete_movie' movie.pk %}" class="btn btn--danger-outline btn--sm">Delete</a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <p class="empty-state__text">No movies yet</p>
+                    <a href="{% url 'create_movie' %}" class="btn btn--primary">Add first one</a>
+                </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
