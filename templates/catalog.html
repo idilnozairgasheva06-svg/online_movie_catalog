@@ -10,6 +10,40 @@
 <body class="page">
     <div class="topbar">
         <a href="{% url 'create_movie' %}" class="btn btn--primary">+ Add New Movie</a>
+
+        <form action="" method='get'>
+        <select name="genre_id" class='"btn btn--primary"'>
+        <option value="">All genres</option>
+        {% for genre in genres %}
+            <option value="{{ genre.pk }}" {% if genre.pk == selected_genre %}selected{% endif %}>
+                {{ genre.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <input type="number" name='year_from' min='1900' placeholder ='Year from' value='{{request.GET.year_from}}'>
+    <input type="number" name='year_to' min='1900' placeholder='Year to' value='{{request.GET.year_to}}'>
+
+    <select name="sort">
+        <option value="">Sort by...</option>
+        <option value="best" {%if request.GET.sort == 'best'%} selected {% endif %}>
+            Best rating first
+        </option>
+        <option value="new" {%if request.GET.sort == 'new'%} selected {%endif%}>
+            Newest first
+        </option>
+    </select>
+
+
+        <label>
+            <input name="kids" type="checkbox" value="1" {% if request.GET.kids %}checked{% endif %}>
+            Only for kids
+        </label>
+
+    <button type="submit" class="btn btn--primary">Show</button>
+    <a href="{% url 'movie_catalog' %}" class="btn btn-gray">Reset</a>
+</form>
+
     </div>
 
     <header class="catalog-header">
@@ -25,8 +59,7 @@
                 name="q"
                 type="text"
                 placeholder="Search a movie..."
-                aria-label="Search a movie"
-            >
+                aria-label="Search a movie">
             <button type="submit" class="btn btn--primary">Search</button>
             {% if request.GET.q %}
                 <a href="{% url 'movie_catalog' %}" class="btn btn--ghost">Clear</a>

@@ -3,11 +3,39 @@ from .models import Genre, Movie
 
 def catalog(request):
     movies=Movie.objects.all()
+    genres=Genre.objects.all()
     q=request.GET.get('q', '').strip()
-    print(q)
     if q:
         movies = movies.filter(title__icontains=q)
-    return render(request, 'catalog.html', {'movies': movies})
+
+    genre=request.GET.get('genre_id', '')
+    if genre.isdigit():
+        genre=int(genre)
+        movies=movies.filter(genre_id=genre)
+
+    year_from =request.GET.get('year_from', '')
+    if year_from.isdigit():
+        movies=movies.filter(year__gte=year_from)
+
+    year_to=request.GET.get('year_to', '')
+    if year_to.isdigit():
+        movies=movies.filter(year__lte=year_to)
+
+    if request.GET.get('kids'):
+        movies = movies.filter(for_kids=True)
+
+    sort = request.GET.get('sort', '')
+    if sort == 'best':
+        movies = movies.order_by('-rating')
+    elif sort == 'new':
+        movies = movies.order_by('-year')
+
+        return render(request, 'catalog.html', {
+        'movies': movies,
+        'genres': Genre.objects.all(),
+        'selected_genre': genre,
+    })
+    return render(request, 'catalog.html', {'movies': movies, 'genres': genres, 'selected_genre': genre})
 
 
 def create(request):
